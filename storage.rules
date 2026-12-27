@@ -1,0 +1,72 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny everything
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return (isSignedIn() &&
+          request.auth.token.email == 'baleshm28@gmail.com' &&
+          request.auth.token.email_verified == true) ||
+        (isVerified() &&
+          firestore.exists(/databases/ai-studio-getsetmobiles-acab6c83-12ba-4281-b39e-e1d46e16462b/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidImage() {
+      return request.resource.size > 0 &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidVideo() {
+      return request.resource.size > 0 &&
+        request.resource.size <= 30 * 1024 * 1024 &&
+        request.resource.contentType.matches('video/(mp4|webm|quicktime)');
+    }
+
+    function isValidSegment(seg) {
+      return seg.size() >= 1 && seg.size() <= 128 && seg.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    // Public catalog phone media: anyone can view, only Admin can upload/replace/delete
+    match /phones/{phoneId}/{fileName} {
+      allow read: if isValidSegment(phoneId) && isValidSegment(fileName);
+      allow create, update: if isAdmin() &&
+        isValidSegment(phoneId) &&
+        isValidSegment(fileName) &&
+        (isValidImage() || isValidVideo());
+      allow delete: if isAdmin() && isValidSegment(phoneId) && isValidSegment(fileName);
+    }
+
+    // User sell-request media: strictly isolated to the uploading user or Admin
+    // Users may upload new files only (no overwriting or deleting existing records)
+    match /sell_requests/{userId}/{requestId}/{fileName} {
+      allow read: if isSignedIn() &&
+        isValidSegment(userId) &&
+        isValidSegment(requestId) &&
+        isValidSegment(fileName) &&
+        (request.auth.uid == userId || isAdmin());
+      allow create: if isVerified() &&
+        isValidSegment(userId) &&
+        isValidSegment(requestId) &&
+        isValidSegment(fileName) &&
+        request.auth.uid == userId &&
+        (isValidImage() || isValidVideo());
+      allow update: if false;
+      allow delete: if isAdmin() &&
+        isValidSegment(userId) &&
+        isValidSegment(requestId) &&
+        isValidSegment(fileName);
+    }
+  }
+}

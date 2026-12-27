@@ -1,0 +1,485 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-sensitive account metadata and server-verified display role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["user", "admin", "developer"] },
+        "consentAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role", "consentAt", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document accessible strictly to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "RoleGrant": {
+      "title": "RoleGrant",
+      "description": "Server-only role marker document for admin or developer privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "PhoneItem": {
+      "title": "PhoneItem",
+      "description": "Public second-hand phone catalog listing.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "brand": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "ramGb": { "type": "number" },
+        "storageGb": { "type": "number" },
+        "ageMonths": { "type": "number" },
+        "condition": { "type": "string", "enum": ["Excellent", "Very good", "Good", "Fair"] },
+        "priceInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Available", "Reserved", "Sold"] },
+        "displayInches": { "type": "number" },
+        "cameraMp": { "type": "number" },
+        "batteryMah": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "brand", "ramGb", "storageGb", "ageMonths", "condition", "priceInr", "status", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved phone reference belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneId", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Cart phone reference belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneId", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Public homepage announcement managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "message": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["message", "active", "updatedAt"]
+    },
+    "DeliveryArea": {
+      "title": "DeliveryArea",
+      "description": "PIN code delivery availability metadata (real list TBD).",
+      "type": "object",
+      "properties": {
+        "pinCode": { "type": "string", "pattern": "^[0-9]{6}$" },
+        "serviceable": { "type": "boolean" },
+        "etaDays": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pinCode", "serviceable", "etaDays", "updatedAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Server-written reservation lock and bill reference (Rs 500).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "phoneId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "billNo": { "type": "string", "maxLength": 40 },
+        "paidAmountInr": { "type": "number" },
+        "balanceInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "reserved", "paid", "cancelled", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneId", "billNo", "paidAmountInr", "balanceInr", "status", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Server-written verified phone order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "phoneId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amountPaidInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled", "returned"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneId", "amountPaidInr", "status", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Server-written payment record (never stores card numbers or CVV).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "method": { "type": "string", "enum": ["UPI", "Card"] },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "captured", "failed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "method", "amountInr", "status", "createdAt"]
+    },
+    "SellRequest": {
+      "title": "SellRequest",
+      "description": "User submission to sell an old phone with Smart Price Estimator context.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "valuationId": { "type": "string", "maxLength": 80 },
+        "modelName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "brand": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "ramGb": { "type": "number" },
+        "storageGb": { "type": "number" },
+        "boughtPriceInr": { "type": "number" },
+        "ageMonths": { "type": "number" },
+        "condition": { "type": "string", "enum": ["Excellent", "Very good", "Good", "Fair"] },
+        "hasBoxAndBill": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 600 },
+        "askingPriceInr": { "type": "number" },
+        "estimatedPriceInr": { "type": "number" },
+        "estimateMinInr": { "type": "number" },
+        "estimateMaxInr": { "type": "number" },
+        "recommendedInr": { "type": "number" },
+        "estimateBasis": { "type": "string", "maxLength": 40 },
+        "estimateReasons": { "type": "array" },
+        "inspectionChecklist": { "type": "array" },
+        "noteRiskFlags": { "type": "array" },
+        "needsManualReview": { "type": "boolean" },
+        "estimateStatusMessage": { "type": "string", "maxLength": 400 },
+        "repairsList": { "type": "array" },
+        "accessoriesList": { "type": "array" },
+        "consentGiven": { "type": "boolean" },
+        "hasDualSim": { "type": "boolean" },
+        "imeiMasked": { "type": "string", "maxLength": 32 },
+        "imei2Masked": { "type": "string", "maxLength": 32 },
+        "ownershipStatus": { "type": "string", "enum": ["Pending check", "Verified", "Not verified"] },
+        "billProvided": { "type": "boolean" },
+        "billRefSummary": { "type": "string", "maxLength": 120 },
+        "billStatus": { "type": "string", "enum": ["missing", "pending", "verified", "mismatched"] },
+        "sellerIdType": { "type": "string", "maxLength": 40 },
+        "sellerIdMasked": { "type": "string", "maxLength": 20 },
+        "sellerIdStatus": { "type": "string", "enum": ["missing", "pending", "verified", "mismatched"] },
+        "ceirStatus": { "type": "string", "enum": ["pending", "not_checked", "manual_check_required", "clear", "blacklisted", "duplicate", "mismatched"] },
+        "ceir2Status": { "type": "string", "enum": ["pending", "not_checked", "manual_check_required", "clear", "blacklisted", "duplicate", "mismatched"] },
+        "ceirCheckedAt": { "type": "number" },
+        "ceirReferenceId": { "type": "string", "maxLength": 80 },
+        "physicalInspectionStatus": { "type": "string", "enum": ["pending", "passed", "failed", "mismatched"] },
+        "fraudRiskLevel": { "type": "string", "enum": ["low", "medium", "high", "blocked"] },
+        "fraudRiskScore": { "type": "number" },
+        "fraudFlagSummaries": { "type": "array" },
+        "fraudAiSummary": { "type": "string", "maxLength": 400 },
+        "blockedFromApproval": { "type": "boolean" },
+        "blockReasons": { "type": "array" },
+        "publicReferenceSummary": { "type": "string", "maxLength": 400 },
+        "publicReferenceSourceUrls": { "type": "array" },
+        "groundingSummary": { "type": "string", "maxLength": 400 },
+        "groundingSourceUrls": { "type": "array" },
+        "photoNames": { "type": "array" },
+        "hasVideo": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Approved", "Rejected", "Paid"] },
+        "statusNote": { "type": "string", "maxLength": 400 },
+        "rejectReason": { "type": "string", "maxLength": 400 },
+        "finalPriceInr": { "type": "number" },
+        "inspectedAt": { "type": "number" },
+        "inspectionNote": { "type": "string", "maxLength": 400 },
+        "payoutAmountInr": { "type": "number" },
+        "payoutRef": { "type": "string", "maxLength": 80 },
+        "payoutStatus": { "type": "string", "enum": ["Pending", "Paid", "TBD"] },
+        "payoutDate": { "type": "string", "maxLength": 40 },
+        "submittedDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "modelName", "brand", "ramGb", "storageGb", "ageMonths", "condition", "askingPriceInr", "photoNames", "hasVideo", "status", "createdAt", "updatedAt"]
+    },
+    "ValuationRules": {
+      "title": "ValuationRules",
+      "description": "Admin-configurable depreciation, condition, repair, and accessory valuation rules.",
+      "type": "object",
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "annualDepreciationPct": { "type": "number" },
+        "maxDepreciationPct": { "type": "number" },
+        "minSalesThreshold": { "type": "number" },
+        "minValuationFloorInr": { "type": "number" },
+        "conditionMultipliers": { "type": "object" },
+        "repairDeductions": { "type": "object" },
+        "accessoriesBonuses": { "type": "object" },
+        "brandTierMultipliers": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ruleId", "annualDepreciationPct", "maxDepreciationPct", "minSalesThreshold", "minValuationFloorInr", "conditionMultipliers", "repairDeductions", "accessoriesBonuses", "updatedBy", "updatedAt"]
+    },
+    "CalibrationRecord": {
+      "title": "CalibrationRecord",
+      "description": "Paired seller estimate vs admin final inspected price for pricing calibration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellRequestId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "storageGb": { "type": "number" },
+        "ramGb": { "type": "number" },
+        "ageMonths": { "type": "number" },
+        "condition": { "type": "string", "enum": ["Excellent", "Very good", "Good", "Fair"] },
+        "repairs": { "type": "array" },
+        "accessories": { "type": "array" },
+        "estimatedMinInr": { "type": "number" },
+        "estimatedMaxInr": { "type": "number" },
+        "recommendedInr": { "type": "number" },
+        "basis": { "type": "string", "maxLength": 40 },
+        "finalPriceInr": { "type": "number" },
+        "inspectedAt": { "type": "number" },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "brand", "model", "storageGb", "ramGb", "ageMonths", "condition", "repairs", "accessories", "estimatedMinInr", "estimatedMaxInr", "recommendedInr", "basis", "createdAt", "updatedAt"]
+    },
+    "ReturnRequest": {
+      "title": "ReturnRequest",
+      "description": "24-hour return request linked to a user's own order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["requested", "accepted", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "24x7 support query submitted by a user and replied to by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "message": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "reply": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Open", "Replied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "message", "reply", "status", "createdAt", "updatedAt"]
+    },
+    "SalesReport": {
+      "title": "SalesReport",
+      "description": "Admin-only weekly and monthly sales aggregate.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "enum": ["weekly", "monthly"] },
+        "totalSold": { "type": "number" },
+        "totalRevenueInr": { "type": "number" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["period", "totalSold", "totalRevenueInr", "generatedAt"]
+    },
+    "MaintenanceStatus": {
+      "title": "MaintenanceStatus",
+      "description": "Publicly readable maintenance flag and latest developer note.",
+      "type": "object",
+      "properties": {
+        "active": { "type": "boolean" },
+        "lastUpdateNote": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["active", "lastUpdateNote", "updatedAt"]
+    },
+    "MaintenanceAccess": {
+      "title": "MaintenanceAccess",
+      "description": "Admin-only maintenance key metadata (never readable by regular users).",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "keyHint": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "keyHint", "updatedAt"]
+    },
+    "UserRecommendationPref": {
+      "title": "UserRecommendationPref",
+      "description": "User-controlled DPDP personalisation consent and opt-in/opt-out preference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "personalizationEnabled": { "type": "boolean" },
+        "consentGiven": { "type": "boolean" },
+        "consentUpdatedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "personalizationEnabled", "consentGiven", "consentUpdatedAt", "updatedAt"]
+    },
+    "RecommendationEvent": {
+      "title": "RecommendationEvent",
+      "description": "Signed-in recommendation funnel interaction event (view, add_to_cart, bought).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneId": { "type": "number" },
+        "phoneName": { "type": "string", "maxLength": 120 },
+        "eventType": { "type": "string", "enum": ["view", "add_to_cart", "bought"] },
+        "placement": { "type": "string", "enum": ["recommended_for_you", "similar_phones"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneId", "eventType", "placement", "createdAt"]
+    },
+    "RecommendationAnalytics": {
+      "title": "RecommendationAnalytics",
+      "description": "Admin-synced recommendation funnel summary (viewed, added to cart, bought).",
+      "type": "object",
+      "properties": {
+        "summaryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewedCount": { "type": "number" },
+        "addedToCartCount": { "type": "number" },
+        "boughtCount": { "type": "number" },
+        "byPlacement": { "type": "object" },
+        "topPhones": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["summaryId", "viewedCount", "addedToCartCount", "boughtCount", "byPlacement", "updatedAt"]
+    },
+    "MobiiFaq": {
+      "title": "MobiiFaq",
+      "description": "Approved public help FAQ used by Mobii and indexed in Pinecone (never contains customer data or internal documents).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "approved": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "question", "answer", "category", "approved", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-sensitive user profile; role is always 'user' on creation."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII (email, phone, address) readable only by owner or admin."
+    },
+    "/users/{uid}/wishlist/{phoneId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Per-user saved phones."
+    },
+    "/users/{uid}/cart/{phoneId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Per-user cart items."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/RoleGrant" },
+      "description": "Server-assigned admin role registry."
+    },
+    "/developers/{uid}": {
+      "schema": { "$ref": "#/entities/RoleGrant" },
+      "description": "Server-assigned developer role registry."
+    },
+    "/phones/{phoneId}": {
+      "schema": { "$ref": "#/entities/PhoneItem" },
+      "description": "Public phone catalog listings."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Public homepage announcements."
+    },
+    "/delivery_areas/{pinCode}": {
+      "schema": { "$ref": "#/entities/DeliveryArea" },
+      "description": "Serviceable PIN code lookup."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Private user reservations (server-written)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private user orders (server-written)."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Private payment records (server-written, zero card/CVV fields)."
+    },
+    "/sell_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SellRequest" },
+      "description": "User sell phone submissions."
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRequest" },
+      "description": "24-hour return requests referencing verified orders."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "24x7 support queries."
+    },
+    "/sales_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SalesReport" },
+      "description": "Admin-only sales reports."
+    },
+    "/maintenance/{docId}": {
+      "schema": { "$ref": "#/entities/MaintenanceStatus" },
+      "description": "Public maintenance notice status."
+    },
+    "/maintenance_access/{docId}": {
+      "schema": { "$ref": "#/entities/MaintenanceAccess" },
+      "description": "Admin-only developer access grant metadata."
+    },
+    "/valuation_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/ValuationRules" },
+      "description": "Admin-editable Smart Price Estimator valuation rules."
+    },
+    "/calibration_records/{recordId}": {
+      "schema": { "$ref": "#/entities/CalibrationRecord" },
+      "description": "Paired seller estimates and admin final inspected prices."
+    },
+    "/users/{uid}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserRecommendationPref" },
+      "description": "Per-user DPDP personalisation toggle & consent preference."
+    },
+    "/recommendation_events/{eventId}": {
+      "schema": { "$ref": "#/entities/RecommendationEvent" },
+      "description": "Recommendation funnel events created by signed-in users and read by admins."
+    },
+    "/recommendation_analytics/{summaryId}": {
+      "schema": { "$ref": "#/entities/RecommendationAnalytics" },
+      "description": "Admin-only persisted recommendation funnel aggregates."
+    },
+    "/mobii_faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/MobiiFaq" },
+      "description": "Approved public help FAQs managed exclusively by admins and embedded into Pinecone."
+    }
+  }
+}

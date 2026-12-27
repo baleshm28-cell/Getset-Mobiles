@@ -1,0 +1,6 @@
+{
+  "name": "GetSetMobiles",
+  "description": "Buy and sell second-hand phones in India with clear specs, reservation, delivery, and 24-hour returns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
